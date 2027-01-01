@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gym Website (Sample)</title>
+<style>
+:root{--bg:#000000;--card:#141414;--text:#ffffff;--mute:#b5b5b5;--acc:#ff3b30;--on:#000000;--line:#2e2e2e}
+[data-theme=ocean]{--bg:#071a2f;--card:#0e2a47;--text:#eef7ff;--mute:#9fbbd3;--acc:#2dd4ee;--on:#04202b;--line:#1d456a}
+[data-theme=berry]{--bg:#1c0b24;--card:#2d1439;--text:#fbeffd;--mute:#c6a6cd;--acc:#ff5fa2;--on:#2a0716;--line:#4d2760}
+.themes{display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;color:var(--mute);font-size:14px}
+.themes button{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);cursor:pointer}
+.themes button[aria-pressed=true]{border-color:var(--text)}
+.pop{transition:transform .25s,box-shadow .25s,border-color .25s}
+.pop:hover,.pop:active,.pop:focus-within{transform:translateY(-10px) scale(1.03);border-color:var(--acc);box-shadow:0 18px 40px #0004}
+.pop .price,.pop h3{transition:color .25s}
+.pop:hover .price,.pop:hover h3{color:var(--acc)}
+.time:hover h3::before,.time:active h3::before,.time:focus h3::before{animation:tick .8s ease}
+.time h3::before{content:"🕒";display:inline-block;margin-right:8px}
+@keyframes tick{to{transform:rotate(360deg)}}
+.veil{position:fixed;inset:0;background:#0008;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
+body:has(.focus:hover,.focus:focus) .veil{opacity:1}
+.focus{position:relative;outline:0;cursor:pointer;transition:transform .3s,box-shadow .3s}
+.focus:hover,.focus:focus{z-index:11;transform:scale(1.12);border-color:var(--acc);box-shadow:0 24px 60px #0008}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:6px 14px;margin-bottom:18px;font-size:14px;background:var(--card);color:var(--text)}
+.gallery button{height:200px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(140deg,var(--card),color-mix(in srgb,var(--acc) 30%,var(--card)));background-size:cover;background-position:center;color:var(--text);font:700 18px system-ui,sans-serif;cursor:zoom-in}
+dialog{margin:auto;width:min(900px,92vw);height:min(600px,75vh);border:1px solid var(--acc);border-radius:16px;background:var(--card) center/contain no-repeat;color:var(--text)}
+dialog::backdrop{background:#000a;backdrop-filter:blur(8px)}
+dialog form{display:flex;justify-content:flex-end;padding:12px}
+.avatar{width:72px;height:72px;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center;font-size:30px;margin-bottom:12px}
+.days{margin-bottom:16px}
+table{width:100%;border-collapse:collapse}td{padding:12px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;color:var(--mute)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:10px}summary{cursor:pointer;font-weight:700}details p{color:var(--mute);margin-top:8px}
+.reveal{opacity:0;translate:0 30px;transition:opacity .6s,translate .6s}.reveal.in{opacity:1;translate:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;translate:none;transition:none}.focus,.veil{transition:none}.focus:hover,.focus:focus{transform:none}.pop,.time h3::before{transition:none;animation:none!important}.pop:hover,.pop:active,.pop:focus-within{transform:none}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif;padding-bottom:76px}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:auto;padding:0 20px}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:64px;gap:12px}
+.logo{font-weight:900;text-transform:uppercase}
+nav{display:flex;gap:22px;color:var(--mute)}
+.btn{display:inline-block;background:var(--acc);color:var(--on);font:700 15px system-ui,sans-serif;padding:12px 22px;border-radius:8px;border:0;cursor:pointer;text-align:center}
+.alt{background:transparent;color:var(--text);border:1px solid var(--mute)}
+.hero{padding:84px 0 64px;background:radial-gradient(circle at 85% 20%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 55%)}
+h1{font-size:clamp(40px,8vw,76px);line-height:1.02;text-transform:uppercase;max-width:12ch}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:24px;line-height:1.15}
+.hero p{color:var(--mute);max-width:46ch;margin:20px 0 28px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+section{padding:56px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card p,.mute{color:var(--mute)}
+.price{font-size:34px;font-weight:800;margin:6px 0}
+.pop:hover .btn,.pop:focus-within .btn{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.card .btn{margin-top:16px;width:100%}
+input,select{width:100%;padding:13px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.bar{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;background:var(--bg);border-top:1px solid var(--line);z-index:5}
+footer{padding:32px 0;border-top:1px solid var(--line);color:var(--mute)}
+@media(min-width:760px){.bar{display:none}body{padding-bottom:0}}
+@media(max-width:759px){nav{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="#" data-t="name"></a>
+<nav><a href="#why">The gym</a><a href="#photos">Photos</a><a href="#classes">Classes</a><a href="#plans">Memberships</a><a href="#visit">Visit us</a></nav>
+<a class="btn" href="#trial">Free trial</a>
+</div></header>
+<div class="themes">Colours:
+<button style="background:linear-gradient(135deg,#000 50%,#ff3b30 50%)" data-c="" aria-label="Black and red" aria-pressed="true"></button>
+<button style="background:#2dd4ee" data-c="ocean" aria-label="Ocean" aria-pressed="false"></button>
+<button style="background:#ff5fa2" data-c="berry" aria-label="Berry" aria-pressed="false"></button>
+</div>
+
+<div class="hero"><div class="wrap">
+<div class="badge" id="open"></div><br>
+<h1>Get stronger, close to home</h1>
+<p><span data-t="name"></span> in <span data-t="area"></span>. Strength and cardio training for beginners and regulars.</p>
+<div class="row"><a class="btn" href="#trial">Book a free trial</a><a class="btn alt" href="#plans">See fees</a></div>
+</div></div>
+
+<section id="why"><div class="wrap"><h2>Why train here</h2><div class="grid">
+<div class="card focus" tabindex="0"><h3>New to the gym?</h3><p>A trainer shows you how to use the equipment and start safely.</p></div>
+<div class="card focus" tabindex="0"><h3>Strength and cardio</h3><p>Free weights, machines and cardio equipment in one place.</p></div>
+<div class="card focus time" tabindex="0"><h3>Timings that fit</h3><p data-t="hours"></p></div>
+</div></div></section>
+
+<section id="photos"><div class="wrap"><h2>Inside the gym</h2><div class="grid gallery">
+<button data-img="photo1.jpg">Strength floor</button><button data-img="photo2.jpg">Cardio zone</button><button data-img="photo3.jpg">Free weights</button>
+</div></div></section>
+<dialog id="box" aria-label="Photo"><form method="dialog"><button class="btn">Close</button></form></dialog>
+
+<section id="trainers"><div class="wrap"><h2>Your trainers</h2><div class="grid">
+<div class="card pop"><div class="avatar">💪</div><h3>Trainer name</h3><p>Strength training. Add experience and certificates.</p></div>
+<div class="card pop"><div class="avatar">🏃</div><h3>Trainer name</h3><p>Cardio and weight management. Add experience and certificates.</p></div>
+<div class="card pop"><div class="avatar">🧘</div><h3>Trainer name</h3><p>Mobility and beginners. Add experience and certificates.</p></div>
+</div></div></section>
+
+<section id="classes"><div class="wrap"><h2>Class timetable</h2>
+<div class="row days"><button class="btn" data-day="0">Mon, Wed, Fri</button><button class="btn alt" data-day="1">Tue, Thu, Sat</button></div>
+<div class="card"><table id="tt"></table></div><p class="mute" style="margin-top:12px">Sample timetable. Confirm with the gym.</p></div></section>
+
+<section id="plans"><div class="wrap"><h2>Membership fees</h2><div class="grid">
+<div class="card pop"><h3>Monthly</h3><div class="price">₹3,000</div><p>₹3,000 per month</p><button class="btn alt" data-plan="Monthly">Choose monthly</button></div>
+<div class="card pop"><h3>6 months</h3><div class="price">₹15,999</div><p>About ₹2,667 a month. Save ₹2,001.</p><button class="btn alt" data-plan="6 months">Choose 6 months</button></div>
+<div class="card pop"><h3>12 months · Lowest monthly cost</h3><div class="price">₹30,999</div><p>About ₹2,583 a month. Save ₹5,001.</p><button class="btn alt" data-plan="12 months">Choose 12 months</button></div>
+</div><p class="mute" style="margin-top:14px">Sample prices. The gym must confirm final fees and terms.</p></div></section>
+
+<section id="trial"><div class="wrap grid">
+<div><h2>Book your free trial</h2><p class="mute">Fill this in and it opens WhatsApp with your message ready. Press send there to complete your request.</p></div>
+<form class="card" id="f">
+<input id="n" placeholder="Your name" aria-label="Your name" required>
+<select id="p" aria-label="Interested in"><option>Free trial</option><option>Monthly</option><option>6 months</option><option>12 months</option></select>
+<input id="t" placeholder="Preferred day and time" aria-label="Preferred day and time">
+<button class="btn" style="width:100%">Send on WhatsApp</button>
+</form>
+</div></section>
+
+<section id="faq"><div class="wrap"><h2>Common questions</h2>
+<details><summary>I have never been to a gym. Can I join?</summary><p>Yes. Ask for a beginner session at your free trial.</p></details>
+<details><summary>What should I bring?</summary><p>Training shoes, a towel and a water bottle.</p></details>
+<details><summary>Is there a joining fee?</summary><p>Add the gym's answer here.</p></details>
+<details><summary>Are there separate timings for women?</summary><p>Add the gym's answer here.</p></details>
+</div></section>
+
+<section id="visit"><div class="wrap"><h2>Visit us</h2><div class="card pop time" tabindex="0"><h3>Address and timings</h3>
+<p data-t="address"></p><p data-t="hours"></p>
+<div class="row" style="margin-top:16px"><a class="btn" id="map" target="_blank" rel="noopener">Open in Maps</a><a class="btn alt call">Call us</a></div>
+</div></div></section>
+
+<div class="veil" aria-hidden="true"></div>
+<footer><div class="wrap">© 2027 <span data-t="name"></span> · Sample design by Om</div></footer>
+<div class="bar"><a class="btn alt call">Call</a><a class="btn wa">WhatsApp</a></div>
+
+<script>
+// CHANGE THESE FOR EACH GYM
+const GYM={
+ name:"Iron Yard Fitness",          // sample name
+ area:"Your Area, Your City",
+ address:"Shop number, street, area, city",
+ hours:"Mon–Sat, 6 am to 10 pm",     // confirm with the gym
+ phone:""                            // 91 then 10 digits, no spaces or +
+};
+// For a quick demo, add ?phone=91XXXXXXXXXX to the end of the website link
+const q=(new URLSearchParams(location.search).get("phone")||"").replace(/\D/g,"");
+if(q)GYM.phone=q;
+document.querySelectorAll("[data-t]").forEach(e=>e.textContent=GYM[e.dataset.t]);
+document.title=GYM.name+" | "+GYM.area;
+map.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(GYM.name+" "+GYM.address);
+function whatsapp(msg){
+ window.open("https://wa.me/"+GYM.phone+"?text="+encodeURIComponent(msg),"_blank");
+}
+document.querySelectorAll(".wa").forEach(b=>b.onclick=()=>whatsapp("Hi, I want to know about "+GYM.name));
+document.querySelectorAll(".call").forEach(a=>{
+ if(GYM.phone)a.href="tel:+"+GYM.phone;else a.onclick=()=>alert("Sample site: add the gym's phone number in the code.");
+});
+document.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{p.value=b.dataset.plan;trial.scrollIntoView();n.focus({preventScroll:true})});
+const dots=document.querySelectorAll("[data-c]");
+dots.forEach(d=>d.onclick=()=>{document.documentElement.dataset.theme=d.dataset.c;dots.forEach(x=>x.setAttribute("aria-pressed",x===d))});
+// Photos: put photo1.jpg, photo2.jpg, photo3.jpg beside index.html
+document.querySelectorAll("[data-img]").forEach(b=>{
+ const im=new Image();im.onload=()=>b.style.backgroundImage=`linear-gradient(#0006,#0006),url(${b.dataset.img})`;im.src=b.dataset.img;
+ b.onclick=()=>{box.style.backgroundImage=im.naturalWidth?`url(${b.dataset.img})`:"";box.showModal()};
+});
+const CLASSES=[[["6:00 am","Strength basics"],["8:00 am","Cardio"],["6:00 pm","Full body"]],
+ [["6:00 am","Mobility"],["8:00 am","Core"],["6:00 pm","Strength"]]];
+function day(i){
+ tt.innerHTML=CLASSES[i].map(c=>`<tr><td>${c[1]}</td><td>${c[0]}</td></tr>`).join("");
+ document.querySelectorAll("[data-day]").forEach(b=>b.classList.toggle("alt",b.dataset.day!=i));
+}
+document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>day(b.dataset.day));day(0);
+// Open label uses India time. Change 6 and 22 if the hours differ.
+const now=new Date(Date.now()+19800000),h=now.getUTCHours();
+document.getElementById("open").textContent=now.getUTCDay()&&h>=6&&h<22?"🟢 Open now":"🔴 Closed now";
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}));
+document.querySelectorAll("section h2,.gallery,details").forEach(e=>{e.classList.add("reveal");io.observe(e)});
+f.onsubmit=e=>{e.preventDefault();whatsapp(`Hi, I'm ${n.value}. I'm interested in: ${p.value}. Preferred time: ${t.value||"any"}`)};
+</script>
+</body>
+</html>
